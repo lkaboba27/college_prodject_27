@@ -1,0 +1,52 @@
+<!-- Views/MainWindow.xaml -->
+<Window x:Class="SubHub.Desktop.Views.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SubHub.Desktop.ViewModels"
+        xmlns:v="clr-namespace:SubHub.Desktop.Views" Title="SubHub Admin — АРМ администратора"
+        Width="1280" Height="800" MinWidth="1000" MinHeight="640" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ServicesViewModel}"><v:ServicesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:UsersViewModel}"><v:UsersView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SubscriptionsViewModel}"><v:SubscriptionsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AuditViewModel}"><v:AuditView/></DataTemplate>
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="26"/></Grid.RowDefinitions>
+
+    <!-- боковое меню -->
+    <DockPanel Grid.RowSpan="2" Background="{StaticResource SideBg}">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,20,0,18">
+        <Border Width="22" Height="22" CornerRadius="6" Background="{StaticResource Accent}"/>
+        <TextBlock Text="SubHub Admin" Foreground="White" FontWeight="Bold" FontSize="15" Margin="8,0,0,0" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Border DockPanel.Dock="Bottom" Padding="22,12" BorderBrush="#15FFFFFF" BorderThickness="0,1,0,0">
+        <StackPanel><TextBlock Text="{Binding UserName}" Foreground="White" FontWeight="SemiBold"/><TextBlock Text="Администратор" Foreground="#8A8EA8" FontSize="12"/></StackPanel>
+      </Border>
+      <StackPanel Margin="12,0">
+        <RadioButton Style="{StaticResource NavItem}" Content="▦  Дашборд" IsChecked="True" Command="{Binding NavigateCommand}" CommandParameter="dashboard"/>
+        <RadioButton Style="{StaticResource NavItem}" Content="▤  Сервисы и тарифы" Command="{Binding NavigateCommand}" CommandParameter="services"/>
+        <RadioButton Style="{StaticResource NavItem}" Content="☺  Пользователи" Command="{Binding NavigateCommand}" CommandParameter="users"/>
+        <RadioButton Style="{StaticResource NavItem}" Content="≡  Подписки" Command="{Binding NavigateCommand}" CommandParameter="subs"/>
+        <RadioButton Style="{StaticResource NavItem}" Content="◔  Отчёты" Command="{Binding NavigateCommand}" CommandParameter="reports"/>
+        <RadioButton Style="{StaticResource NavItem}" Content="✎  Журнал действий" Command="{Binding NavigateCommand}" CommandParameter="audit"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- контент -->
+    <ContentControl Grid.Column="1" Content="{Binding Current}" Margin="26,22"/>
+
+    <!-- строка состояния -->
+    <Border Grid.Column="1" Grid.Row="1" Background="#EAEAEA" BorderBrush="#D8D8D8" BorderThickness="0,1,0,0">
+      <DockPanel Margin="12,0">
+        <TextBlock Text="v1.0.0" DockPanel.Dock="Right" Foreground="#555" FontSize="11.5" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Ellipse Width="8" Height="8" Fill="{StaticResource Ok}" Margin="0,0,6,0"/>
+          <TextBlock Text="{Binding ApiStatus}" Foreground="#555" FontSize="11.5"/>
+          <TextBlock Text="   PostgreSQL · SubHub" Foreground="#555" FontSize="11.5"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

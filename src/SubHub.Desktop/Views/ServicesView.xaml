@@ -1,0 +1,52 @@
+<!-- Views/ServicesView.xaml -->
+<UserControl x:Class="SubHub.Desktop.Views.ServicesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <Button DockPanel.Dock="Right" Content="+ Добавить сервис" Style="{StaticResource BtnPrimary}" Command="{Binding AddServiceCommand}"/>
+      <TextBlock Text="Сервисы и тарифы" Style="{StaticResource H2}"/>
+    </DockPanel>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
+      <!-- мастер -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+          <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=300}" Width="220" Margin="0,0,8,0"/>
+          <Button Content="Изменить" Style="{StaticResource Btn}" Command="{Binding EditServiceCommand}" Margin="0,0,4,0"/>
+          <Button Content="Удалить" Style="{StaticResource BtnDanger}" Command="{Binding DeleteServiceCommand}"/>
+        </StackPanel>
+        <DataGrid ItemsSource="{Binding Services}" SelectedItem="{Binding Selected}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Width="34"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <Border Width="16" Height="16" CornerRadius="4" Background="{Binding Color}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+            <DataGridTextColumn Header="Категория" Binding="{Binding CategoryName}" Width="140"/>
+            <DataGridTextColumn Header="Тарифов" Binding="{Binding PlansCount}" Width="70"/>
+            <DataGridCheckBoxColumn Header="Активен" Binding="{Binding IsActive}" Width="70"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+      <!-- детали -->
+      <Border Grid.Column="2" Style="{StaticResource Card}">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Content="+ Тариф" Style="{StaticResource BtnPrimary}" Command="{Binding AddPlanCommand}" Margin="0,0,4,0"/>
+              <Button Content="Изменить" Style="{StaticResource Btn}" Command="{Binding EditPlanCommand}" Margin="0,0,4,0"/>
+              <Button Content="Удалить" Style="{StaticResource BtnDanger}" Command="{Binding DeletePlanCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Selected.Name, FallbackValue=Выберите сервис}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </DockPanel>
+          <DataGrid ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="120"/>
+              <DataGridTextColumn Header="Цена, ₽" Binding="{Binding Price, StringFormat=N2}" Width="90"/>
+              <DataGridTextColumn Header="Период, дн." Binding="{Binding PeriodDays}" Width="90"/>
+              <DataGridTextColumn Header="Возможности" Binding="{Binding FeaturesText}" Width="*"/>
+              <DataGridCheckBoxColumn Header="Поп." Binding="{Binding IsPopular}" Width="50"/>
+              <DataGridCheckBoxColumn Header="Активен" Binding="{Binding IsActive}" Width="70"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

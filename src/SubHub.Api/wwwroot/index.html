@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubHub — подписки на цифровые сервисы</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#/catalog"><i></i>SubHub</a>
+  <nav id="nav-links">
+    <a href="#/catalog" data-r="catalog">Каталог</a>
+    <a href="#/cabinet" data-r="cabinet">Мои подписки</a>
+    <a href="#/payments" data-r="payments">Платежи</a>
+  </nav>
+  <div class="sp"></div>
+  <a href="#/notifications" class="bell" id="bell">Уведомления <span id="bell-count" class="hidden"></span></a>
+  <div id="user-box"></div>
+</header>
+<main id="view" class="body"></main>
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

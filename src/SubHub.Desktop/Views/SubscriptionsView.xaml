@@ -1,0 +1,45 @@
+<!-- Views/SubscriptionsView.xaml -->
+<UserControl x:Class="SubHub.Desktop.Views.SubscriptionsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <Button DockPanel.Dock="Right" Content="Экспорт в Excel" Style="{StaticResource Btn}" Command="{Binding ExportCommand}"/>
+      <TextBlock Text="Подписки" Style="{StaticResource H2}"/>
+    </DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="260" Margin="0,0,8,0" ToolTip="Поиск: email, ФИО, сервис"/>
+      <ComboBox ItemsSource="{Binding Statuses}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Status}" Margin="0,0,8,0"/>
+      <ComboBox ItemsSource="{Binding ServicesFilter}" DisplayMemberPath="Name" SelectedItem="{Binding ServiceFilter}" Width="170" Margin="0,0,8,0"/>
+      <Button Content="Применить" Style="{StaticResource Btn}" Command="{Binding ApplyCommand}" Margin="0,0,4,0"/>
+      <Button Content="Сбросить" Style="{StaticResource Btn}" Command="{Binding ResetCommand}" Margin="0,0,16,0"/>
+      <Button Content="Приостановить" Style="{StaticResource Btn}" Command="{Binding SetStatusCommand}" CommandParameter="paused" Margin="0,0,4,0"/>
+      <Button Content="Активировать" Style="{StaticResource Btn}" Command="{Binding SetStatusCommand}" CommandParameter="active" Margin="0,0,4,0"/>
+      <Button Content="Отменить" Style="{StaticResource BtnDanger}" Command="{Binding SetStatusCommand}" CommandParameter="cancelled"/>
+    </WrapPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+        <Button Content="‹" Style="{StaticResource Btn}" Command="{Binding PrevCommand}" Padding="8,2"/>
+        <TextBlock Margin="8,0" VerticalAlignment="Center"><Run Text="{Binding Page}"/> / <Run Text="{Binding Pages, Mode=OneWay}"/></TextBlock>
+        <Button Content="›" Style="{StaticResource Btn}" Command="{Binding NextCommand}" Padding="8,2"/>
+      </StackPanel>
+      <TextBlock Text="{Binding PageInfo, Mode=OneWay}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="ID" Binding="{Binding SubscriptionId}" Width="60"/>
+        <DataGridTextColumn Header="Пользователь" Binding="{Binding UserName}" Width="150"/>
+        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="170"/>
+        <DataGridTextColumn Header="Сервис" Binding="{Binding ServiceName}" Width="120"/>
+        <DataGridTextColumn Header="Тариф" Binding="{Binding PlanName}" Width="100"/>
+        <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat=N2}" Width="80"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+        <DataGridTextColumn Header="Начало" Binding="{Binding StartDate, StringFormat=dd.MM.yyyy}" Width="95"/>
+        <DataGridTextColumn Header="Окончание" Binding="{Binding EndDate, StringFormat=dd.MM.yyyy}" Width="95"/>
+        <DataGridTextColumn Header="Автопр." Binding="{Binding AutoRenewText}" Width="70"/>
+        <DataGridTemplateColumn Header="Статус" Width="*">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <Border Style="{StaticResource StatusPill}"><TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold"/></Border>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

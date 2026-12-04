@@ -1,0 +1,18 @@
+<!-- Views/AuditView.xaml -->
+<UserControl x:Class="SubHub.Desktop.Views.AuditView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <Button DockPanel.Dock="Right" Content="Обновить" Style="{StaticResource Btn}" Command="{Binding RefreshCommand}"/>
+      <TextBlock Text="Журнал действий" Style="{StaticResource H2}"/>
+    </DockPanel>
+    <DataGrid ItemsSource="{Binding Items}">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Время" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm:ss}" Width="150"/>
+        <DataGridTextColumn Header="Администратор" Binding="{Binding Admin}" Width="200"/>
+        <DataGridTextColumn Header="Действие" Binding="{Binding Action}" Width="140"/>
+        <DataGridTextColumn Header="Сущность" Binding="{Binding Entity}" Width="120"/>
+        <DataGridTextColumn Header="ID записи" Binding="{Binding EntityId}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>
