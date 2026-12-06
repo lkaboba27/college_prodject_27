@@ -5,7 +5,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 const STATUS = { active: 'Активна', paused: 'Приостановлена', expired: 'Истекла', cancelled: 'Отменена',
                  success: 'Успешно', failed: 'Ошибка', refunded: 'Возврат', pending: 'Ожидание' };
 const tag = (s) => `<span class="tag t-${Object.hasOwn(STATUS, s) ? s : ''}">${esc(STATUS[s] || s)}</span>`;
-const logo = (svc) => `<div class="slogo" style="background:${/^#[0-9a-f]{6}$/i.test(svc.color) ? svc.color : '#4f46e5'}">${esc([...(svc.name || svc.serviceName || '')][0])}</div>`;
+const serviceColor = (svc) => /^#[0-9a-f]{6}$/i.test(svc.color) ? svc.color : '#747df0';
+const logo = (svc) => `<span class="slogo" aria-hidden="true" style="--service-color:${serviceColor(svc)}">${esc([...(svc.name || svc.serviceName || '')][0])}</span>`;
 let navigation = 0;
 
 function toast(msg, bad = false) {
@@ -16,7 +17,12 @@ function requireAuth() { if (!API.token) { location.hash = '#/login'; return fal
 
 // ---------- шапка ----------
 function renderHeader(route) {
-  document.querySelectorAll('#nav-links a').forEach(a => a.classList.toggle('on', a.dataset.r === route));
+  document.querySelectorAll('#nav-links a').forEach(a => {
+    const active = a.dataset.r === (route === 'service' ? 'catalog' : route);
+    a.classList.toggle('on', active);
+    if (active) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
   const box = document.getElementById('user-box');
   if (API.user) {
     const token = API.token;
@@ -41,15 +47,28 @@ async function pageCatalog() {
   const cats = await API.categories();
   if (current !== navigation) return;
   view.innerHTML = `
-    <div class="hero">
-      <div><h2>Каталог сервисов</h2><p id="catalog-count" aria-live="polite"></p></div>
+    <section class="showcase" aria-labelledby="showcase-title">
+      <div class="showcase-copy">
+        <h1 id="showcase-title">Цифровые подписки<br>в одном месте</h1>
+        <p>Кино, музыка, игры и облачные сервисы. Выбирайте тарифы и управляйте подписками в личном кабинете.</p>
+        <button class="btn showcase-action" id="browse-catalog" type="button">Смотреть каталог <span aria-hidden="true">↘</span></button>
+      </div>
+    </section>
+    <section id="catalog" aria-labelledby="catalog-title">
+    <div class="hero catalog-toolbar">
+      <div><h2 id="catalog-title" tabindex="-1">Каталог сервисов</h2><p id="catalog-count" aria-live="polite"></p></div>
       <div class="search"><input id="q" aria-label="Поиск по названию" placeholder="Поиск по названию…" value="${esc(catState.search)}">
         <select id="sort" aria-label="Сортировка"><option value="name" ${catState.sort==='name'?'selected':''}>Сортировка: по названию</option>
         <option value="price" ${catState.sort==='price'?'selected':''}>Сначала дешёвые</option></select></div>
     </div>
-    <div class="chips"><button data-c="0" class="${catState.categoryId==0?'on':''}">Все</button>
-      ${cats.map(c => `<button data-c="${c.categoryId}" class="${catState.categoryId==c.categoryId?'on':''}">${esc(c.name)}</button>`).join('')}</div>
-    <div class="grid" id="catalog-results"></div>`;
+    <div class="chips" role="group" aria-label="Категории"><button data-c="0" aria-pressed="${catState.categoryId === 0}" class="${catState.categoryId===0?'on':''}">Все</button>
+      ${cats.map(c => `<button data-c="${c.categoryId}" aria-pressed="${catState.categoryId === c.categoryId}" class="${catState.categoryId===c.categoryId?'on':''}">${esc(c.name)}</button>`).join('')}</div>
+    <div class="grid" id="catalog-results"></div>
+    </section>`;
+  view.querySelector('#browse-catalog').onclick = () => {
+    view.querySelector('#catalog-title').focus({ preventScroll: true });
+    view.querySelector('#catalog').scrollIntoView({ block: 'start' });
+  };
   const results = view.querySelector('#catalog-results');
   const count = view.querySelector('#catalog-count');
   let filterSequence = 0;
@@ -60,16 +79,23 @@ async function pageCatalog() {
       if (current !== navigation || sequence !== filterSequence) return;
       count.textContent = `${cats.length} категорий · ${services.length} сервисов`;
       results.innerHTML = services.length ? services.map(s => `
-      <div class="card">${logo(s)}<h3>${esc(s.name)}</h3><p>${esc(s.description)}</p>
-        <div class="price">${s.hasActivePlans ? `от <b>${fmt(s.minPrice)}</b>` : 'Тарифы недоступны'}</div>
-        <a class="btn sm" href="#/service/${s.serviceId}">Подробнее</a></div>`).join('')
+      <article class="card" style="--service-color:${serviceColor(s)}">
+        <div class="card-cover"><span class="card-category">${esc(s.categoryName)}</span>${logo(s)}</div>
+        <div class="card-body"><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p>
+          <div class="card-footer"><div class="price">${s.hasActivePlans ? `от <b>${fmt(s.minPrice)}</b>` : 'Тарифы недоступны'}</div>
+            <a class="btn ghost sm" href="#/service/${s.serviceId}" aria-label="Подробнее о сервисе ${esc(s.name)}">Подробнее <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>`).join('')
         : '<div class="empty">Ничего не найдено</div>';
     } catch (e) { if (current === navigation && sequence === filterSequence) results.textContent = e.message; }
   };
   const chips = view.querySelectorAll('.chips button');
   chips.forEach(b => b.onclick = () => {
     catState.categoryId = Number(b.dataset.c);
-    chips.forEach(chip => chip.classList.toggle('on', chip === b));
+    chips.forEach(chip => {
+      chip.classList.toggle('on', chip === b);
+      chip.setAttribute('aria-pressed', String(chip === b));
+    });
     renderResults();
   });
   let timer;
@@ -90,8 +116,8 @@ async function pageService(id) {
   if (current !== navigation) return;
   view.innerHTML = `
     <div class="crumbs"><a href="#/catalog">Каталог</a> / ${esc(s.categoryName)} / ${esc(s.name)}</div>
-    <div class="shead">${logo(s)}<div><h2>${esc(s.name)}</h2><p>${esc(s.description)}</p></div></div>
-    <h3 class="sec">Выберите тариф</h3>
+    <div class="shead">${logo(s)}<div><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p></div></div>
+    <h2 class="sec">Выберите тариф</h2>
     <div class="plans">${s.plans.length ? s.plans.map(p => `
       <div class="plan ${p.isPopular ? 'hot' : ''}">${p.isPopular ? '<span class="badge">Популярный</span>' : ''}
         <h4>${esc(p.name)}</h4><div class="pp">${fmt(p.price)} <small>/ ${p.periodDays} дней</small></div>
@@ -115,7 +141,7 @@ function openPayModal(service, plan, renewId = null) {
     <input class="input" id="card" inputmode="numeric" autocomplete="off" placeholder="Например, 4512" maxlength="4">
     <label><input type="checkbox" id="ar" checked> Автопродление каждые ${plan.periodDays} дней</label>
     <div class="err" id="perr"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cancel">Отмена</button><button class="btn" id="pay">Оплатить ${fmt(plan.price)}</button></div>
+    <div class="modal-actions"><button class="btn ghost" id="cancel">Отмена</button><button class="btn" id="pay">Оплатить ${fmt(plan.price)}</button></div>
   </div></div>`;
   const cancel = root.querySelector('#cancel');
   const pay = root.querySelector('#pay');
@@ -176,7 +202,7 @@ async function pageCabinet() {
         <small class="${next && daysTo(next.endDate) <= 7 ? 'w' : ''}">${next ? 'через ' + daysTo(next.endDate) + ' дн.' : 'автопродлений нет'}</small></div>
     </div>
     <h3 class="sec">Активные</h3>
-    <div class="list">${active.length ? active.map(s => row(s)).join('') : '<div class="empty">Активных подписок нет. <a href="#/catalog" style="color:var(--accent);font-weight:700">Перейти в каталог</a></div>'}</div>
+    <div class="list">${active.length ? active.map(s => row(s)).join('') : '<div class="empty">Активных подписок нет. <a class="text-link" href="#/catalog">Перейти в каталог</a></div>'}</div>
     ${history.length ? `<h3 class="sec" style="margin-top:22px">История</h3><div class="list">${history.map(s => row(s, true)).join('')}</div>` : ''}
   </div></div>`;
 
@@ -186,7 +212,7 @@ async function pageCabinet() {
     root.innerHTML = `<div class="modal"><div class="box"><h3>${esc(s.serviceName)} · ${esc(s.planName)}</h3>
       <div class="row"><span>Действует до</span><b>${fdate(s.endDate)}</b></div>
       <label><input type="checkbox" id="ar" ${s.autoRenew ? 'checked' : ''}> Автопродление</label>
-      <div style="display:flex;gap:8px;justify-content:space-between"><button class="btn danger" id="cancelSub">Отменить подписку</button><button class="btn ghost" id="close">Закрыть</button></div></div></div>`;
+      <div class="modal-actions spread"><button class="btn danger" id="cancelSub">Отменить подписку</button><button class="btn ghost" id="close">Закрыть</button></div></div></div>`;
     root.querySelector('#close').onclick = () => root.innerHTML = '';
     root.querySelector('#ar').onchange = async (e) => {
       const field = e.target;
@@ -232,7 +258,7 @@ async function pageNotifications() {
   if (navigation !== current) return;
   view.innerHTML = `<div class="cab">${sideMenu('notifications', notes.filter(n => !n.isRead).length)}<div>
     <div class="hero" style="margin-bottom:14px"><div><h2 style="font-size:22px">Уведомления</h2></div><button class="btn ghost sm" id="readall">Отметить прочитанными</button></div>
-    <div class="list">${notes.length ? notes.map(n => `<div class="sub" style="grid-template-columns:1fr auto;${n.isRead ? 'opacity:.6' : ''}">
+    <div class="list">${notes.length ? notes.map(n => `<div class="sub notification ${n.isRead ? 'dim' : ''}">
       <div><h4>${esc(n.message)}</h4></div><div class="right">${fdate(n.createdAt)}</div></div>`).join('') : '<div class="empty">Уведомлений нет</div>'}</div></div></div>`;
   view.querySelector('#readall').onclick = async () => {
     try { await API.readAll(); if (navigation === current) await route(); }
@@ -244,10 +270,11 @@ async function pageNotifications() {
 function pageLogin(register = false) {
   const current = navigation;
   view.innerHTML = `<form class="auth" id="f">
-    <h2>${register ? 'Регистрация' : 'Вход в SubHub'}</h2>
-    ${register ? '<input class="input" name="fullName" placeholder="Имя и фамилия" required>' : ''}
-    <input class="input" name="email" type="email" placeholder="Email" required>
-    <input class="input" name="password" type="password" placeholder="Пароль" ${register ? 'minlength="6"' : ''} required>
+    <span class="brand-mark auth-mark" aria-hidden="true">S</span>
+    <h1>${register ? 'Регистрация' : 'Вход в SubHub'}</h1>
+    ${register ? '<label>Имя и фамилия<input class="input" name="fullName" autocomplete="name" required></label>' : ''}
+    <label>Email<input class="input" name="email" type="email" autocomplete="email" required></label>
+    <label>Пароль<input class="input" name="password" type="password" ${register ? 'minlength="6" autocomplete="new-password"' : 'autocomplete="current-password"'} required></label>
     <div class="err" id="aerr"></div>
     <button class="btn">${register ? 'Создать аккаунт' : 'Войти'}</button>
     <div class="alt">${register ? 'Уже есть аккаунт? <a href="#/login">Войти</a>' : 'Нет аккаунта? <a href="#/register">Зарегистрироваться</a>'}</div>
@@ -270,6 +297,7 @@ function pageLogin(register = false) {
 // ---------- роутер ----------
 async function route() {
   const current = ++navigation;
+  window.scrollTo(0, 0);
   const [name, arg] = (location.hash || '#/catalog').slice(2).split('/');   // '#/service/3' → ['service','3']
   document.getElementById('modal-root').innerHTML = '';
   renderHeader(name);

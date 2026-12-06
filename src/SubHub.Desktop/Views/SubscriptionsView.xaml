@@ -5,12 +5,14 @@
       <Button DockPanel.Dock="Right" Content="Экспорт в Excel" Style="{StaticResource Btn}" Command="{Binding ExportCommand}"/>
       <TextBlock Text="Подписки" Style="{StaticResource H2}"/>
     </DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="230" Margin="0,0,8,6" ToolTip="Поиск: email, ФИО, сервис"/>
+      <ComboBox ItemsSource="{Binding Statuses}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Status}" Margin="0,0,8,6"/>
+      <ComboBox ItemsSource="{Binding ServicesFilter}" DisplayMemberPath="Name" SelectedItem="{Binding ServiceFilter}" Width="170" Margin="0,0,8,6"/>
+      <Button Content="Применить" Style="{StaticResource BtnPrimary}" Command="{Binding ApplyCommand}" Margin="0,0,6,6"/>
+      <Button Content="Сбросить" Style="{StaticResource Btn}" Command="{Binding ResetCommand}" Margin="0,0,14,6"/>
+    </WrapPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="260" Margin="0,0,8,0" ToolTip="Поиск: email, ФИО, сервис"/>
-      <ComboBox ItemsSource="{Binding Statuses}" SelectedValuePath="Key" DisplayMemberPath="Value" SelectedValue="{Binding Status}" Margin="0,0,8,0"/>
-      <ComboBox ItemsSource="{Binding ServicesFilter}" DisplayMemberPath="Name" SelectedItem="{Binding ServiceFilter}" Width="170" Margin="0,0,8,0"/>
-      <Button Content="Применить" Style="{StaticResource Btn}" Command="{Binding ApplyCommand}" Margin="0,0,4,0"/>
-      <Button Content="Сбросить" Style="{StaticResource Btn}" Command="{Binding ResetCommand}" Margin="0,0,16,0"/>
       <Button Content="Приостановить" Style="{StaticResource Btn}" Command="{Binding SetStatusCommand}" CommandParameter="paused" Margin="0,0,4,0"/>
       <Button Content="Активировать" Style="{StaticResource Btn}" Command="{Binding SetStatusCommand}" CommandParameter="active" Margin="0,0,4,0"/>
       <Button Content="Отменить" Style="{StaticResource BtnDanger}" Command="{Binding SetStatusCommand}" CommandParameter="cancelled"/>

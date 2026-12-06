@@ -1,6 +1,7 @@
 <!-- Views/DashboardView.xaml -->
 <UserControl x:Class="SubHub.Desktop.Views.DashboardView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:theme="clr-namespace:SubHub.Desktop.Themes">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel>
       <DockPanel Margin="0,0,0,16">
@@ -21,9 +22,12 @@
 
       <Grid Margin="0,16,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Выручка по месяцам, ₽" FontWeight="SemiBold" Margin="0,0,0,8"/>
-          <lvc:CartesianChart Height="240" Series="{Binding RevenueSeries}" XAxes="{Binding RevenueX}"/></StackPanel></Border>
+          <lvc:CartesianChart Height="240" Series="{Binding RevenueSeries}" XAxes="{Binding RevenueX}" YAxes="{Binding RevenueY}"
+                              TooltipTextPaint="{x:Static theme:ChartStyle.TooltipText}" TooltipBackgroundPaint="{x:Static theme:ChartStyle.TooltipBackground}"/></StackPanel></Border>
         <Border Style="{StaticResource Card}" Grid.Column="2"><StackPanel><TextBlock Text="Топ сервисов по активным подпискам" FontWeight="SemiBold" Margin="0,0,0,8"/>
-          <lvc:PieChart Height="240" Series="{Binding TopSeries}" LegendPosition="Right"/></StackPanel></Border>
+          <lvc:PieChart Height="240" Series="{Binding TopSeries}" LegendPosition="Bottom"
+                        LegendTextPaint="{x:Static theme:ChartStyle.Legend}" TooltipTextPaint="{x:Static theme:ChartStyle.TooltipText}"
+                        TooltipBackgroundPaint="{x:Static theme:ChartStyle.TooltipBackground}"/></StackPanel></Border>
       </Grid>
 
       <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel><TextBlock Text="Последние события" FontWeight="SemiBold" Margin="0,0,0,8"/>

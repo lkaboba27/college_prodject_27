@@ -11,19 +11,7 @@
     <StackPanel>
       <AdornedElementPlaceholder x:Name="Field"/>
       <TextBlock Text="{Binding ElementName=Field, Path=AdornedElement.(Validation.Errors)[0].ErrorContent}"
-                 Foreground="#C42B1C" FontSize="11.5" Margin="0,2,0,0"/>
+                 Foreground="{DynamicResource Bad}" FontSize="11.5" Margin="0,2,0,0"/>
     </StackPanel>
   </ControlTemplate>
-  <Style TargetType="TextBox">
-    <Setter Property="Padding" Value="7,5"/>
-    <Setter Property="MinWidth" Value="0"/>
-    <Setter Property="Margin" Value="0,0,0,12"/>
-    <Setter Property="Validation.ErrorTemplate" Value="{StaticResource FieldError}"/>
-    <Style.Triggers>
-      <Trigger Property="Validation.HasError" Value="True">
-        <Setter Property="BorderBrush" Value="#C42B1C"/>
-        <Setter Property="Margin" Value="0,0,0,26"/>
-      </Trigger>
-    </Style.Triggers>
-  </Style>
 </ResourceDictionary>

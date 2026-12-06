@@ -5,12 +5,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using SubHub.Desktop.Services;
+using SubHub.Desktop.Themes;
 using SubHub.Desktop.ViewModels;
 using SubHub.Desktop.Views;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
-using LiveChartsCore.SkiaSharpView.Painting;
-using SkiaSharp;
 // ViewModels/ReportsViewModel.cs
 namespace SubHub.Desktop.ViewModels;
 
@@ -24,6 +23,9 @@ public partial class ReportsViewModel(ApiClient api) : ObservableObject, ILoadab
     public ObservableCollection<StatusCount> Statuses { get; } = new();
     [ObservableProperty] private ISeries[] _series = Array.Empty<ISeries>();
     [ObservableProperty] private Axis[] _xAxes = Array.Empty<Axis>();
+    public Axis[] YAxes { get; } = [ChartStyle.Axis()];
+    public Axis[] TopXAxes { get; } = [ChartStyle.Axis()];
+    [ObservableProperty] private Axis[] _topYAxes = Array.Empty<Axis>();
     [ObservableProperty] private ISeries[] _topSeries = Array.Empty<ISeries>();
     public decimal TotalRevenue => Rows.Sum(r => r.Revenue);
     public int TotalPayments => Rows.Sum(r => r.PaymentsCount);
@@ -35,13 +37,14 @@ public partial class ReportsViewModel(ApiClient api) : ObservableObject, ILoadab
         var data = await api.Revenue(DateOnly.FromDateTime(From), DateOnly.FromDateTime(To).AddDays(1));
         Rows.Clear(); foreach (var r in data) Rows.Add(r);
         Series = new ISeries[] { new LineSeries<decimal> { Values = data.Select(r => r.Revenue).ToArray(), GeometrySize = 8, Name = "Выручка",
-            Stroke = new SolidColorPaint(SKColor.Parse("#4F46E5"), 3), Fill = new SolidColorPaint(SKColor.Parse("#154F46E5")) } };
-        XAxes = new[] { new Axis { Labels = data.Select(r => r.Month.ToString("MMM yy", ru)).ToArray() } };
+            Stroke = ChartStyle.AccentStroke, Fill = ChartStyle.AccentFill, GeometryFill = ChartStyle.Accent, GeometryStroke = null } };
+        XAxes = [ChartStyle.Axis(data.Select(r => r.Month.ToString("MMM yy", ru)).ToArray())];
 
         var top = await api.TopServices();
         Top.Clear(); foreach (var t in top) Top.Add(t);
         TopSeries = new ISeries[] { new RowSeries<int> { Values = top.Select(t => t.ActiveSubs).ToArray(), Name = "Активных",
-            Fill = new SolidColorPaint(SKColor.Parse("#4F46E5")) } };
+            Fill = ChartStyle.Accent } };
+        TopYAxes = [ChartStyle.Axis(top.Select(t => t.Name).ToArray())];
 
         Statuses.Clear(); foreach (var s in await api.StatusSummary()) Statuses.Add(s);
         OnPropertyChanged(nameof(TotalRevenue)); OnPropertyChanged(nameof(TotalPayments)); OnPropertyChanged(nameof(AvgCheck));
